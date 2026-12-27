@@ -20,10 +20,10 @@ sfdx plugins:install @jayree/sfdx-plugin-legacy
 * [`sfdx jayree:automation:changeset:deploy`](#sfdx-jayreeautomationchangesetdeploy)
 * [`sfdx jayree:automation:changeset:list`](#sfdx-jayreeautomationchangesetlist)
 * [`sfdx jayree:automation:ltngsync:status`](#sfdx-jayreeautomationltngsyncstatus)
-* [`sfdx jayree:packagedescription:create`](#sfdx-jayreepackagedescriptioncreate)
-* [`sfdx jayree:packagedescription:get`](#sfdx-jayreepackagedescriptionget)
-* [`sfdx jayree:packagedescription:remove`](#sfdx-jayreepackagedescriptionremove)
-* [`sfdx jayree:packagedescription:set`](#sfdx-jayreepackagedescriptionset)
+* [`sfdx jayree:packagedescription:create [FILE]`](#sfdx-jayreepackagedescriptioncreate-file)
+* [`sfdx jayree:packagedescription:get [FILE]`](#sfdx-jayreepackagedescriptionget-file)
+* [`sfdx jayree:packagedescription:remove [FILE]`](#sfdx-jayreepackagedescriptionremove-file)
+* [`sfdx jayree:packagedescription:set [FILE]`](#sfdx-jayreepackagedescriptionset-file)
 
 ### `sfdx jayree:automation:changeset:deploy`
 
@@ -50,7 +50,7 @@ EXAMPLES
   ❯ ChangeSet1
 ```
 
-_See code: [src/commands/jayree/automation/changeset/deploy.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/v1.1.194/src/commands/jayree/automation/changeset/deploy.ts)_
+_See code: [src/commands/jayree/automation/changeset/deploy.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.1.195/src/commands/jayree/automation/changeset/deploy.ts)_
 
 ### `sfdx jayree:automation:changeset:list`
 
@@ -64,7 +64,7 @@ DESCRIPTION
   list incomming change sets of an org (beta)
 ```
 
-_See code: [src/commands/jayree/automation/changeset/list.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/v1.1.194/src/commands/jayree/automation/changeset/list.ts)_
+_See code: [src/commands/jayree/automation/changeset/list.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.1.195/src/commands/jayree/automation/changeset/list.ts)_
 
 ### `sfdx jayree:automation:ltngsync:status`
 
@@ -85,9 +85,9 @@ EXAMPLES
   userContacts/userEvents: Exchange to Salesforce sync status... Initial sync completed/Initial sync completed
 ```
 
-_See code: [src/commands/jayree/automation/ltngsync/status.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/v1.1.194/src/commands/jayree/automation/ltngsync/status.ts)_
+_See code: [src/commands/jayree/automation/ltngsync/status.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.1.195/src/commands/jayree/automation/ltngsync/status.ts)_
 
-### `sfdx jayree:packagedescription:create`
+### `sfdx jayree:packagedescription:create [FILE]`
 
 creates an empty package with the description
 
@@ -102,9 +102,9 @@ EXAMPLES
   $ sfdx jayree:packagedescription:create --file FILENAME --description 'DESCRIPTION'
 ```
 
-_See code: [src/commands/jayree/packagedescription/create.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/v1.1.194/src/commands/jayree/packagedescription/create.ts)_
+_See code: [src/commands/jayree/packagedescription/create.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.1.195/src/commands/jayree/packagedescription/create.ts)_
 
-### `sfdx jayree:packagedescription:get`
+### `sfdx jayree:packagedescription:get [FILE]`
 
 get the description within a package
 
@@ -120,9 +120,9 @@ EXAMPLES
   Description of Package FILENAME
 ```
 
-_See code: [src/commands/jayree/packagedescription/get.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/v1.1.194/src/commands/jayree/packagedescription/get.ts)_
+_See code: [src/commands/jayree/packagedescription/get.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.1.195/src/commands/jayree/packagedescription/get.ts)_
 
-### `sfdx jayree:packagedescription:remove`
+### `sfdx jayree:packagedescription:remove [FILE]`
 
 remove the description within a package
 
@@ -137,9 +137,9 @@ EXAMPLES
   $ sfdx jayree:packagedescription:remove --file FILENAME
 ```
 
-_See code: [src/commands/jayree/packagedescription/remove.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/v1.1.194/src/commands/jayree/packagedescription/remove.ts)_
+_See code: [src/commands/jayree/packagedescription/remove.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.1.195/src/commands/jayree/packagedescription/remove.ts)_
 
-### `sfdx jayree:packagedescription:set`
+### `sfdx jayree:packagedescription:set [FILE]`
 
 set the description within a package
 
@@ -154,5 +154,5 @@ EXAMPLES
   $ sfdx jayree:packagedescription:set --file FILENAME --description 'NEW DESCRIPTION'
 ```
 
-_See code: [src/commands/jayree/packagedescription/set.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/v1.1.194/src/commands/jayree/packagedescription/set.ts)_
+_See code: [src/commands/jayree/packagedescription/set.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.1.195/src/commands/jayree/packagedescription/set.ts)_
 <!-- commandsstop -->
