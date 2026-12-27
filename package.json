@@ -10,7 +10,7 @@
     "@oclif/core": "^5.1.20",
     "@salesforce/core": "^9.8.3",
     "@salesforce/sf-plugins-core": "^13.0.15",
-    "@salesforce/ts-types": "^3.2.3",
+    "@salesforce/ts-types": "^3.2.4",
     "adm-zip": "^0.6.1",
     "debug": "^4.4.1",
     "fast-xml-parser": "^5.11.2",
