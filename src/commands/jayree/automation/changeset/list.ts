@@ -6,7 +6,12 @@
  */
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SfdxCommand } from '@salesforce/command';
+import {
+  SfCommand,
+  loglevel,
+  orgApiVersionFlagWithDeprecations,
+  requiredOrgFlagWithDeprecations,
+} from '@salesforce/sf-plugins-core';
 import { Messages, Connection } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import puppeteer from 'puppeteer';
@@ -18,10 +23,10 @@ const __dirname = dirname(__filename);
 
 Messages.importMessagesDirectory(__dirname);
 const messages = Messages.loadMessages('@jayree/sfdx-plugin-legacy', 'listchangeset');
-export default class ViewChangeSets extends SfdxCommand {
-  public static description = messages.getMessage('commandDescription');
+export default class ViewChangeSets extends SfCommand<AnyJson> {
+  public static readonly summary = messages.getMessage('commandDescription');
 
-  /*   public static examples = [
+  /*   public static readonly examples = [
       `$ sfdx jayree:automation:usersyncstatus -o 'Name'
       configSetup: User assigned to active Lightning Sync configuration... Yes
       userContacts/userEvents: Salesforce and Exchange email addresses linked... Linked/Linked
@@ -30,12 +35,15 @@ export default class ViewChangeSets extends SfdxCommand {
       `
     ]; */
 
-  protected static requiresUsername = true;
-  protected static supportsDevhubUsername = false;
-  protected static requiresProject = false;
+  public static readonly flags = {
+    'target-org': requiredOrgFlagWithDeprecations,
+    'api-version': orgApiVersionFlagWithDeprecations,
+    loglevel,
+  };
 
   public async run(): Promise<AnyJson> {
-    const conn = this.org.getConnection();
+    const { flags } = await this.parse(ViewChangeSets);
+    const conn = flags['target-org'].getConnection(flags['api-version']);
 
     const browser = await puppeteer.launch({
       headless: true,
@@ -51,8 +59,7 @@ export default class ViewChangeSets extends SfdxCommand {
 
     const tables = await this.gettables(page);
 
-    // eslint-disable-next-line @typescript-eslint/await-thenable
-    await this.ux.styledJSON(tables.csad);
+    this.styledJSON(tables.csad);
 
     /*     const jsonParsed = {};
         tables.csad.forEach(value => {
@@ -60,7 +67,7 @@ export default class ViewChangeSets extends SfdxCommand {
           delete value[Object.keys(value)[0]];
           jsonParsed[keyval] = value;
         });
-        await this.ux.styledJSON(jsonParsed); */
+        await this.styledJSON(jsonParsed); */
 
     await browser.close();
 
@@ -114,11 +121,11 @@ export default class ViewChangeSets extends SfdxCommand {
       return {
         csad: converttable(
           document,
-          'ListInboundChangeSetPage:listInboundChangeSetPageBody:listInboundChangeSetPageBody:ListInboundChangeSetForm:AwaitingDeploymentPageBlock:ListUnDeployedInboundChangeSetBlockSection:UnDeployedInboundChangeSetList'
+          'ListInboundChangeSetPage:listInboundChangeSetPageBody:listInboundChangeSetPageBody:ListInboundChangeSetForm:AwaitingDeploymentPageBlock:ListUnDeployedInboundChangeSetBlockSection:UnDeployedInboundChangeSetList',
         ),
         dcs: converttable(
           document,
-          'ListInboundChangeSetPage:listInboundChangeSetPageBody:listInboundChangeSetPageBody:ListInboundChangeSetForm:DeployedPageBlock:ListDeployedInboundChangeSetBlockSection:DeployedInboundChangeSetList'
+          'ListInboundChangeSetPage:listInboundChangeSetPageBody:listInboundChangeSetPageBody:ListInboundChangeSetForm:DeployedPageBlock:ListDeployedInboundChangeSetBlockSection:DeployedInboundChangeSetList',
         ),
       };
     });

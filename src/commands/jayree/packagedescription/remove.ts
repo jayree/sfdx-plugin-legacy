@@ -6,7 +6,8 @@
  */
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { flags, SfdxCommand } from '@salesforce/command';
+import { Args } from '@oclif/core';
+import { Flags, SfCommand, loglevel } from '@salesforce/sf-plugins-core';
 import { Messages } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import AdmZip from 'adm-zip';
@@ -20,34 +21,33 @@ const __dirname = dirname(__filename);
 Messages.importMessagesDirectory(__dirname);
 const messages = Messages.loadMessages('@jayree/sfdx-plugin-legacy', 'removepackagedescription');
 
-export default class RemovePackageDescription extends SfdxCommand {
+export default class RemovePackageDescription extends SfCommand<AnyJson> {
   // hotfix to receive only one help page
   // public static hidden = true;
 
-  public static description = messages.getMessage('commandDescription');
+  public static readonly summary = messages.getMessage('commandDescription');
 
-  public static examples = [
+  public static readonly examples = [
     `$ sfdx jayree:packagedescription:remove --file FILENAME
     `,
   ];
 
-  public static args = [{ name: 'file' }];
+  public static readonly args = {
+    file: Args.string({ description: messages.getMessage('fileFlagDescription') }),
+  };
 
-  protected static flagsConfig = {
-    file: flags.string({
+  public static readonly flags = {
+    loglevel,
+    file: Flags.string({
       char: 'f',
-      description: messages.getMessage('fileFlagDescription'),
+      summary: messages.getMessage('fileFlagDescription'),
       required: true,
     }),
   };
 
-  protected static requiresUsername = false;
-  protected static supportsDevhubUsername = false;
-  protected static requiresProject = false;
-
-  // eslint-disable-next-line @typescript-eslint/require-await
   public async run(): Promise<AnyJson> {
-    const inputfile = this.args.file || this.flags.file;
+    const { args, flags } = await this.parse(RemovePackageDescription);
+    const inputfile = args.file || flags.file;
     const newZip = new AdmZip();
 
     const zip = new AdmZip(inputfile);
@@ -65,7 +65,7 @@ export default class RemovePackageDescription extends SfdxCommand {
         if (xml.Package.description && xml.Package.description.length > 0) {
           text = xml.Package.description.toString();
           action = 'removed';
-          this.ux.log(action + ' description: ' + text);
+          this.log(action + ' description: ' + text);
           fileContentjs = {
             Package: {
               $: { xmlns: 'http://soap.sforce.com/2006/04/metadata' },
@@ -76,7 +76,7 @@ export default class RemovePackageDescription extends SfdxCommand {
           newZip.addFile(fileName, Buffer.from(js2Manifest(fileContentjs)), '', 0o644);
         } else {
           action = '';
-          this.ux.log('no description found');
+          this.log('no description found');
         }
       } else {
         newZip.addFile(fileName, fileContent, '', 0o644);

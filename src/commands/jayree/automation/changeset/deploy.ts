@@ -6,8 +6,14 @@
  */
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { flags, SfdxCommand } from '@salesforce/command';
-import { Messages, Connection } from '@salesforce/core';
+import {
+  Flags,
+  SfCommand,
+  loglevel,
+  orgApiVersionFlagWithDeprecations,
+  requiredOrgFlagWithDeprecations,
+} from '@salesforce/sf-plugins-core';
+import { Messages, Connection, Logger } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import inquirer from 'inquirer';
 import puppeteer from 'puppeteer';
@@ -19,10 +25,10 @@ const __dirname = dirname(__filename);
 
 Messages.importMessagesDirectory(__dirname);
 const messages = Messages.loadMessages('@jayree/sfdx-plugin-legacy', 'deploychangeset');
-export default class DeployChangeSet extends SfdxCommand {
-  public static description = messages.getMessage('commandDescription');
+export default class DeployChangeSet extends SfCommand<AnyJson> {
+  public static readonly summary = messages.getMessage('commandDescription');
 
-  public static examples = [
+  public static readonly examples = [
     `$ sfdx jayree:automation:changeset:deploy -s ChangeSet -l RunLocalTests --nodialog
 Deploying Change Set 'ChangeSet'...
 
@@ -38,42 +44,37 @@ jobid:  0Xxx100000xx1x1
 `,
   ];
 
-  protected static flagsConfig = {
-    changeset: flags.string({
+  public static readonly flags = {
+    'target-org': requiredOrgFlagWithDeprecations,
+    'api-version': orgApiVersionFlagWithDeprecations,
+    loglevel,
+    changeset: Flags.string({
       char: 's',
-      description: messages.getMessage('changesetFlagDescription'),
-      required: false,
+      summary: messages.getMessage('changesetFlagDescription'),
     }),
-    runtests: flags.string({
+    runtests: Flags.string({
       char: 'r',
-      description: messages.getMessage('runtestsFlagDescription'),
-      required: false,
+      summary: messages.getMessage('runtestsFlagDescription'),
       dependsOn: ['testlevel'],
     }),
-    testlevel: flags.string({
+    testlevel: Flags.string({
       char: 'l',
-      description: messages.getMessage('testlevelFlagDescription'),
-      required: false,
+      summary: messages.getMessage('testlevelFlagDescription'),
       options: ['Default', 'RunSpecifiedTests', 'RunLocalTests', 'RunAllTestsInOrg'],
     }),
-    checkonly: flags.boolean({
+    checkonly: Flags.boolean({
       char: 'c',
-      description: messages.getMessage('checkonlyFlagDescription'),
-      required: false,
+      summary: messages.getMessage('checkonlyFlagDescription'),
     }),
-    nodialog: flags.boolean({
-      description: messages.getMessage('nodialogFlagDescription'),
-      required: false,
+    nodialog: Flags.boolean({
+      summary: messages.getMessage('nodialogFlagDescription'),
       dependsOn: ['changeset'],
     }),
   };
 
-  protected static requiresUsername = true;
-  protected static supportsDevhubUsername = false;
-  protected static requiresProject = false;
-
   public async run(): Promise<AnyJson> {
-    const conn = this.org.getConnection();
+    const { flags } = await this.parse(DeployChangeSet);
+    const conn = flags['target-org'].getConnection(flags['api-version']);
 
     const browser = await puppeteer.launch({
       headless: true,
@@ -94,10 +95,10 @@ jobid:  0Xxx100000xx1x1
 
       let sCS;
 
-      if (!this.flags.nodialog) {
+      if (!flags.nodialog) {
         const questions = [
           {
-            type: 'list',
+            type: 'select',
             message: 'Change Sets Awaiting Deployment',
             name: 'selectedChangeSet',
             choices: tables.csad.map((element) => ({
@@ -107,21 +108,21 @@ jobid:  0Xxx100000xx1x1
                 : `${element.ChangeSetName} - ${element.SourceOrganization} - ${element.UploadedBy} - ${element.UploadedDate}`,
               short: element.ChangeSetName,
             })),
-            default: this.flags.changeset,
+            default: flags.changeset,
           },
           {
-            type: 'list',
+            type: 'select',
             name: 'selectedMode',
             message: 'Choose Validate or Deploy',
             choices: ['Validate', 'Deploy'],
-            default: () => (this.flags.checkonly ? 'Validate' : 'Deploy'),
+            default: () => (flags.checkonly ? 'Validate' : 'Deploy'),
           },
           {
-            type: 'list',
+            type: 'select',
             name: 'testlevel',
             message: 'Choose a Test Option',
             choices: ['Default', 'Run Local Tests', 'Run All Tests In Org', 'Run Specified Tests'],
-            default: () => (this.flags.testlevel ? this.flags.testlevel.replace(/([A-Z])/g, ' $1').trim() : 'Default'),
+            default: () => (flags.testlevel ? flags.testlevel.replace(/([A-Z])/g, ' $1').trim() : 'Default'),
             filter: (val) => val.replace(/( )/g, ''),
           },
           {
@@ -129,7 +130,7 @@ jobid:  0Xxx100000xx1x1
             name: 'runtests',
             message:
               'Only the tests that you specify are run. Provide the names of test classes in a comma-separated list:',
-            default: this.flags.runtests,
+            default: flags.runtests,
             when: (answers) => answers.testlevel === 'RunSpecifiedTests',
             validate: (answer) => {
               if (answer.length < 1) {
@@ -143,15 +144,15 @@ jobid:  0Xxx100000xx1x1
         sCS = await inquirer.prompt(questions).then((answers) => answers);
       } else {
         sCS = {
-          selectedChangeSet: this.flags.changeset,
-          selectedMode: this.flags.checkonly ? 'Validate' : 'Deploy',
-          testlevel: this.flags.testlevel,
+          selectedChangeSet: flags.changeset,
+          selectedMode: flags.checkonly ? 'Validate' : 'Deploy',
+          testlevel: flags.testlevel,
         };
-        if (this.flags.testlevel === 'RunSpecifiedTests') {
-          if (!this.flags.runtests) {
+        if (flags.testlevel === 'RunSpecifiedTests') {
+          if (!flags.runtests) {
             throw Error('INVALID_OPERATION: runTests must not be empty when a testLevel of RunSpecifiedTests is used.');
           } else {
-            sCS['runtests'] = this.flags.runtests;
+            sCS['runtests'] = flags.runtests;
           }
         }
       }
@@ -192,16 +193,16 @@ jobid:  0Xxx100000xx1x1
       job = await this.getjob(conn, page, changeset);
       // console.log(job);
       // console.log(`sfdx force:mdapi:deploy:report -i ${jobId} -u ${conn.getUsername()} --json`);
-      this.ux.log(`Deploying Change Set '${sCS.selectedChangeSet}'...`);
-      this.ux.log('');
+      this.log(`Deploying Change Set '${sCS.selectedChangeSet}'...`);
+      this.log('');
       if (changeset.HTMLDescription) {
-        this.ux.styledHeader('Description');
-        this.ux.log(changeset.HTMLDescription);
-        this.ux.log('');
+        this.styledHeader('Description');
+        this.log(changeset.HTMLDescription);
+        this.log('');
       }
-      this.ux.styledHeader('Status');
-      this.ux.log('Status: ' + job.status);
-      this.ux.log('jobid:  ' + job.id);
+      this.styledHeader('Status');
+      this.log('Status: ' + job.status);
+      this.log('jobid:  ' + job.id);
       // }
     } finally {
       await browser.close();
@@ -229,16 +230,16 @@ jobid:  0Xxx100000xx1x1
       document
         .getElementById(
           'inboundChangeSetTestOptions:pageForm:ics_test_level_block:testLevel_section:test_level_sub_section:deploymentTestLevel:' +
-            i
+            i,
         )
         .click();
     }, index);
     if (runtests !== '') {
       await page.waitForSelector(
-        'textarea[name="inboundChangeSetTestOptions:pageForm:ics_test_level_block:testLevel_section:test_level_sub_section:j_id7"]'
+        'textarea[name="inboundChangeSetTestOptions:pageForm:ics_test_level_block:testLevel_section:test_level_sub_section:j_id7"]',
       );
       await page.focus(
-        'textarea[name="inboundChangeSetTestOptions:pageForm:ics_test_level_block:testLevel_section:test_level_sub_section:j_id7"]'
+        'textarea[name="inboundChangeSetTestOptions:pageForm:ics_test_level_block:testLevel_section:test_level_sub_section:j_id7"]',
       );
       await page.keyboard.type(runtests);
     }
@@ -251,7 +252,7 @@ jobid:  0Xxx100000xx1x1
       await page.evaluate(() => {
         document
           .getElementById(
-            'inboundChangeSetDetailPage:inboundChangeSetDetailPageBody:inboundChangeSetDetailPageBody:detail_form:ics_detail_block:form_buttons:validate_button'
+            'inboundChangeSetDetailPage:inboundChangeSetDetailPageBody:inboundChangeSetDetailPageBody:detail_form:ics_detail_block:form_buttons:validate_button',
           )
           .click();
       });
@@ -260,7 +261,7 @@ jobid:  0Xxx100000xx1x1
       await page.evaluate(() => {
         document
           .getElementById(
-            'inboundChangeSetDetailPage:inboundChangeSetDetailPageBody:inboundChangeSetDetailPageBody:detail_form:ics_detail_block:form_buttons:deploy_button'
+            'inboundChangeSetDetailPage:inboundChangeSetDetailPageBody:inboundChangeSetDetailPageBody:detail_form:ics_detail_block:form_buttons:deploy_button',
           )
           .click();
       });
@@ -297,6 +298,7 @@ jobid:  0Xxx100000xx1x1
     });
   }
 
+  // eslint-disable-next-line class-methods-use-this
   private async getjob(conn: Connection, page: puppeteer.Page, cs: any) {
     // open deployment status
     await page.goto(conn.instanceUrl + '/changemgmt/monitorDeployment.apexp', {
@@ -347,7 +349,7 @@ jobid:  0Xxx100000xx1x1
       return { id, currentname, pendingid, running };
     }, cs.ChangeSetName);
 
-    this.logger.warn(JSON.stringify(job));
+    Logger.childFromRoot('DeployChangeSet').warn(JSON.stringify(job));
 
     if (!job.running) {
       // open detail page
@@ -437,11 +439,11 @@ jobid:  0Xxx100000xx1x1
       return {
         csad: converttable(
           document,
-          'ListInboundChangeSetPage:listInboundChangeSetPageBody:listInboundChangeSetPageBody:ListInboundChangeSetForm:AwaitingDeploymentPageBlock:ListUnDeployedInboundChangeSetBlockSection:UnDeployedInboundChangeSetList'
+          'ListInboundChangeSetPage:listInboundChangeSetPageBody:listInboundChangeSetPageBody:ListInboundChangeSetForm:AwaitingDeploymentPageBlock:ListUnDeployedInboundChangeSetBlockSection:UnDeployedInboundChangeSetList',
         ),
         dcs: converttable(
           document,
-          'ListInboundChangeSetPage:listInboundChangeSetPageBody:listInboundChangeSetPageBody:ListInboundChangeSetForm:DeployedPageBlock:ListDeployedInboundChangeSetBlockSection:DeployedInboundChangeSetList'
+          'ListInboundChangeSetPage:listInboundChangeSetPageBody:listInboundChangeSetPageBody:ListInboundChangeSetForm:DeployedPageBlock:ListDeployedInboundChangeSetBlockSection:DeployedInboundChangeSetList',
         ),
       };
     });

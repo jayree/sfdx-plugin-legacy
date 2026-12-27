@@ -1,68 +1,69 @@
 [
   {
+    "alias": [],
     "command": "jayree:automation:changeset:deploy",
-    "plugin": "@jayree/sfdx-plugin-legacy",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["c", "l", "o", "r", "s"],
     "flags": [
-      "apiversion",
+      "api-version",
       "changeset",
       "checkonly",
+      "flags-dir",
       "json",
       "loglevel",
       "nodialog",
       "runtests",
-      "targetusername",
+      "target-org",
       "testlevel"
     ],
-    "alias": [],
-    "flagChars": ["c", "l", "r", "s", "u"],
-    "flagAliases": []
+    "plugin": "@jayree/sfdx-plugin-legacy"
   },
   {
+    "alias": [],
     "command": "jayree:automation:changeset:list",
-    "plugin": "@jayree/sfdx-plugin-legacy",
-    "flags": ["apiversion", "json", "loglevel", "targetusername"],
-    "alias": [],
-    "flagChars": ["u"],
-    "flagAliases": []
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["o"],
+    "flags": ["api-version", "flags-dir", "json", "loglevel", "target-org"],
+    "plugin": "@jayree/sfdx-plugin-legacy"
   },
   {
+    "alias": [],
     "command": "jayree:automation:ltngsync:status",
-    "plugin": "@jayree/sfdx-plugin-legacy",
-    "flags": ["apiversion", "json", "loglevel", "officeuser", "statusonly", "targetusername", "wait"],
-    "alias": [],
+    "flagAliases": ["apiversion", "targetusername"],
     "flagChars": ["o", "s", "u", "w"],
-    "flagAliases": []
+    "flags": ["api-version", "flags-dir", "json", "loglevel", "officeuser", "statusonly", "target-org", "wait"],
+    "plugin": "@jayree/sfdx-plugin-legacy"
   },
   {
+    "alias": [],
     "command": "jayree:packagedescription:create",
-    "plugin": "@jayree/sfdx-plugin-legacy",
-    "flags": ["description", "file", "json", "loglevel"],
-    "alias": [],
+    "flagAliases": [],
     "flagChars": ["d", "f"],
-    "flagAliases": []
+    "flags": ["description", "file", "flags-dir", "json", "loglevel"],
+    "plugin": "@jayree/sfdx-plugin-legacy"
   },
   {
+    "alias": [],
     "command": "jayree:packagedescription:get",
-    "plugin": "@jayree/sfdx-plugin-legacy",
-    "flags": ["file", "json", "loglevel"],
-    "alias": [],
+    "flagAliases": [],
     "flagChars": ["f"],
-    "flagAliases": []
+    "flags": ["file", "flags-dir", "json", "loglevel"],
+    "plugin": "@jayree/sfdx-plugin-legacy"
   },
   {
+    "alias": [],
     "command": "jayree:packagedescription:remove",
-    "plugin": "@jayree/sfdx-plugin-legacy",
-    "flags": ["file", "json", "loglevel"],
-    "alias": [],
+    "flagAliases": [],
     "flagChars": ["f"],
-    "flagAliases": []
+    "flags": ["file", "flags-dir", "json", "loglevel"],
+    "plugin": "@jayree/sfdx-plugin-legacy"
   },
   {
-    "command": "jayree:packagedescription:set",
-    "plugin": "@jayree/sfdx-plugin-legacy",
-    "flags": ["description", "file", "json", "loglevel"],
     "alias": [],
+    "command": "jayree:packagedescription:set",
+    "flagAliases": [],
     "flagChars": ["d", "f"],
-    "flagAliases": []
+    "flags": ["description", "file", "flags-dir", "json", "loglevel"],
+    "plugin": "@jayree/sfdx-plugin-legacy"
   }
 ]

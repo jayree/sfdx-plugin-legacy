@@ -7,9 +7,9 @@
   "type": "module",
   "dependencies": {
     "@jayree/changelog": "^1.2.44",
-    "@oclif/core": "^2.15.0",
-    "@salesforce/command": "^5.3.9",
-    "@salesforce/core": "^3.36.2",
+    "@oclif/core": "^5.1.20",
+    "@salesforce/core": "^9.8.3",
+    "@salesforce/sf-plugins-core": "^13.0.15",
     "@salesforce/ts-types": "^3.2.3",
     "adm-zip": "^0.6.1",
     "debug": "^4.4.1",
@@ -47,7 +47,7 @@
     "wireit": "^0.14.12"
   },
   "engines": {
-    "node": ">=14.0.0"
+    "node": ">=22.0.0"
   },
   "files": [
     "/lib",

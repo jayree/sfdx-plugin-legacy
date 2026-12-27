@@ -1,16 +1,18 @@
-import { flags, SfdxCommand } from '@salesforce/command';
+import { SfCommand } from '@salesforce/sf-plugins-core';
 import { AnyJson } from '@salesforce/ts-types';
-export default class LtngSyncStatus extends SfdxCommand {
-    static description: string;
-    static examples: string[];
-    protected static flagsConfig: {
-        officeuser: flags.Discriminated<flags.String>;
-        statusonly: flags.Discriminated<flags.Boolean<boolean>>;
-        wait: flags.Discriminated<flags.Number>;
+import { Interfaces } from '@oclif/core';
+export default class LtngSyncStatus extends SfCommand<AnyJson> {
+    static readonly summary: string;
+    static readonly examples: string[];
+    static readonly flags: {
+        'target-org': Interfaces.OptionFlag<import("@salesforce/core").Org, Interfaces.CustomOptions>;
+        'api-version': Interfaces.OptionFlag<string, Interfaces.CustomOptions>;
+        loglevel: Interfaces.OptionFlag<string, Interfaces.CustomOptions>;
+        officeuser: Interfaces.OptionFlag<string, Interfaces.CustomOptions>;
+        statusonly: Interfaces.BooleanFlag<boolean>;
+        wait: Interfaces.OptionFlag<number, Interfaces.CustomOptions>;
     };
-    protected static requiresUsername: boolean;
-    protected static supportsDevhubUsername: boolean;
-    protected static requiresProject: boolean;
+    private flags;
     run(): Promise<AnyJson>;
     private checkUserSetup;
     private checkUserReset;

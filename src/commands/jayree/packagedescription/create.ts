@@ -6,7 +6,8 @@
  */
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { flags, SfdxCommand } from '@salesforce/command';
+import { Args } from '@oclif/core';
+import { Flags, SfCommand, loglevel } from '@salesforce/sf-plugins-core';
 import { Messages } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import AdmZip from 'adm-zip';
@@ -20,42 +21,41 @@ const __dirname = dirname(__filename);
 Messages.importMessagesDirectory(__dirname);
 const messages = Messages.loadMessages('@jayree/sfdx-plugin-legacy', 'createpackagedescription');
 
-export default class CreatePackageDescription extends SfdxCommand {
+export default class CreatePackageDescription extends SfCommand<AnyJson> {
   // hotfix to receive only one help page
   // public static hidden = true;
 
-  public static description = messages.getMessage('commandDescription');
+  public static readonly summary = messages.getMessage('commandDescription');
 
-  public static examples = [
+  public static readonly examples = [
     `$ sfdx jayree:packagedescription:create --file FILENAME --description 'DESCRIPTION'
     `,
   ];
 
-  public static args = [{ name: 'file' }];
+  public static readonly args = {
+    file: Args.string({ description: messages.getMessage('fileFlagDescription') }),
+  };
 
-  protected static flagsConfig = {
-    file: flags.string({
+  public static readonly flags = {
+    loglevel,
+    file: Flags.string({
       char: 'f',
-      description: messages.getMessage('fileFlagDescription'),
+      summary: messages.getMessage('fileFlagDescription'),
       required: true,
     }),
-    description: flags.string({
+    description: Flags.string({
       char: 'd',
-      description: messages.getMessage('descriptionFlagDescription'),
+      summary: messages.getMessage('descriptionFlagDescription'),
       dependsOn: ['file'],
       required: true,
     }),
   };
 
-  protected static requiresUsername = false;
-  protected static supportsDevhubUsername = false;
-  protected static requiresProject = false;
-
-  // eslint-disable-next-line @typescript-eslint/require-await
   public async run(): Promise<AnyJson> {
-    const inputfile = this.args.file || this.flags.file;
+    const { args, flags } = await this.parse(CreatePackageDescription);
+    const inputfile = args.file || flags.file;
     const newZip = new AdmZip();
-    const text = this.flags.description.replace(/\\n/g, '\n');
+    const text = flags.description.replace(/\\n/g, '\n');
 
     const fileContentjs = {
       Package: {
@@ -67,8 +67,8 @@ export default class CreatePackageDescription extends SfdxCommand {
     newZip.addFile('unpackaged/package.xml', Buffer.from(js2Manifest(fileContentjs)), '', 0o644);
 
     newZip.writeZip(inputfile);
-    // this.ux.log(newZip.getEntries()[0].header.toString());
-    this.ux.log(text);
+    // this.log(newZip.getEntries()[0].header.toString());
+    this.log(text);
 
     return { description: text, task: 'created' };
   }

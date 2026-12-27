@@ -6,7 +6,8 @@
  */
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { flags, SfdxCommand } from '@salesforce/command';
+import { Args } from '@oclif/core';
+import { Flags, SfCommand, loglevel } from '@salesforce/sf-plugins-core';
 import { Messages } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import AdmZip from 'adm-zip';
@@ -20,35 +21,34 @@ const __dirname = dirname(__filename);
 Messages.importMessagesDirectory(__dirname);
 const messages = Messages.loadMessages('@jayree/sfdx-plugin-legacy', 'getpackagedescription');
 
-export default class GetPackageDescription extends SfdxCommand {
+export default class GetPackageDescription extends SfCommand<AnyJson> {
   // hotfix to receive only one help page
   // public static hidden = true;
 
-  public static description = messages.getMessage('commandDescription');
+  public static readonly summary = messages.getMessage('commandDescription');
 
-  public static examples = [
+  public static readonly examples = [
     `$ sfdx jayree:packagedescription:get --file FILENAME
 Description of Package FILENAME
     `,
   ];
 
-  public static args = [{ name: 'file' }];
+  public static readonly args = {
+    file: Args.string({ description: messages.getMessage('fileFlagDescription') }),
+  };
 
-  protected static flagsConfig = {
-    file: flags.string({
+  public static readonly flags = {
+    loglevel,
+    file: Flags.string({
       char: 'f',
-      description: messages.getMessage('fileFlagDescription'),
+      summary: messages.getMessage('fileFlagDescription'),
       required: true,
     }),
   };
 
-  protected static requiresUsername = false;
-  protected static supportsDevhubUsername = false;
-  protected static requiresProject = false;
-
-  // eslint-disable-next-line @typescript-eslint/require-await
   public async run(): Promise<AnyJson> {
-    const inputfile = this.args.file || this.flags.file;
+    const { args, flags } = await this.parse(GetPackageDescription);
+    const inputfile = args.file || flags.file;
 
     const zip = new AdmZip(inputfile);
     const zipEntries = zip.getEntries();
@@ -60,7 +60,7 @@ Description of Package FILENAME
         const fileContent = zip.readAsText(fileName);
         const xml = parseManifest(fileContent);
         text = xml.Package.description ? xml.Package.description.toString() : '';
-        this.ux.log(text);
+        this.log(text);
       }
     });
     return { description: text };
