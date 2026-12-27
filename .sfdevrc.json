@@ -1,3 +1,5 @@
 {
-  "exclude-scripts": ["docs"]
+  "exclude-scripts": ["test:command-reference", "link-check"],
+  "license": "BSD-3-Clause",
+  "devDepOverrides": ["prettier", "pretty-quick", "husky"]
 }

@@ -1,12 +1,13 @@
 {
-  "extends": "@salesforce/dev-config/tsconfig",
+  "extends": "@salesforce/dev-config/tsconfig-esm",
   "compilerOptions": {
-    "lib": ["es2020", "dom"],
+    "lib": ["ES2023", "DOM"],
     "outDir": "lib",
+    "rootDir": "./src",
+    "incremental": true,
     "esModuleInterop": true,
-    "module": "node16",
-    "moduleResolution": "node16",
     "skipLibCheck": true,
+    "strict": false,
     "strictNullChecks": false
   },
   "include": ["./src/**/*.ts"]

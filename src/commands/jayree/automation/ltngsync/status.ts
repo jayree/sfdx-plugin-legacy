@@ -98,8 +98,7 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
       }
 
       if (this.flags.statusonly) {
-        // eslint-disable-next-line no-unused-expressions
-        this.flags.officeuser ? this.ux.styledJSON(tables[this.flags.officeuser]) : this.ux.styledJSON(tables);
+        this.ux.styledJSON(this.flags.officeuser ? tables[this.flags.officeuser] : tables);
       }
     } catch (error) {
       this.ux.stopSpinner();
@@ -148,7 +147,7 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
       if (await this.ux.confirm('Do you want to perform a sync reset? (yes/no)')) {
         await this.resetuser(page);
         itemtext = 'Reset sync status';
-        let configSetupItem = tables[this.flags.officeuser].configSetup[itemtext];
+        let configSetupItem: any;
         this.ux.startSpinner('configSetup: ' + itemtext);
         do {
           // eslint-disable-next-line no-await-in-loop
@@ -169,7 +168,7 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
     page: puppeteer.Page,
     tables: Record<string, any>,
     itemtext: string,
-    finalstate: string[]
+    finalstate: string[],
   ) {
     let userContactsItem = tables[this.flags.officeuser].userContacts[itemtext];
     let userEventsItem = tables[this.flags.officeuser].userEvents[itemtext];
