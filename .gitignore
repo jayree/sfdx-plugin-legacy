@@ -24,7 +24,14 @@ coverage
 # generated docs
 docs
 
+npm-shrinkwrap.json
+oclif.manifest.json
+oclif.lock
+
 # -- CLEAN ALL
+.eslintcache
+.wireit
+*.tsbuildinfo
 node_modules
 
 # --
