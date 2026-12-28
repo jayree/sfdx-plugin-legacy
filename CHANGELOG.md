@@ -1,3 +1,16 @@
+## [2.0.0](https://github.com/jayree/sfdx-plugin-legacy/compare/1.2.3...2.0.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* Node.js 22 (22.22.2 or newer), 24 (24.15.0 or newer) or 26 and later is required
+
+Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+
+### Features
+
+* require Node.js 22.22.2, 24.15.0 or 26 ([#1822](https://github.com/jayree/sfdx-plugin-legacy/issues/1822)) ([6e3cc6b](https://github.com/jayree/sfdx-plugin-legacy/commit/6e3cc6bd5a0bd90b609fa8079e420940a0e066c8))
+
 ## [1.2.3](https://github.com/jayree/sfdx-plugin-legacy/compare/1.2.2...1.2.3) (2026-12-28)
 
 
