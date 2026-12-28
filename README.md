@@ -10,6 +10,8 @@ A Salesforce CLI plugin containing all jayree legacy commands.
 
 ## Install
 
+Requires Node.js 22 (22.22.2 or newer), 24 (24.15.0 or newer) or 26 and later.
+
 ```bash
 sfdx plugins:install @jayree/sfdx-plugin-legacy
 ```
