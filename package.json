@@ -16,7 +16,7 @@
     "fast-xml-parser": "^5.12.2",
     "fs-extra": "^11.4.0",
     "inquirer": "^16.0.3",
-    "puppeteer": "^24.43.1",
+    "puppeteer": "^26.3.0",
     "tslib": "^2.9.1"
   },
   "devDependencies": {
