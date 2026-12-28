@@ -1,3 +1,10 @@
+## [1.2.2](https://github.com/jayree/sfdx-plugin-legacy/compare/1.2.1...1.2.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump @jayree/changelog from 1.2.44 to 1.2.54 ([#1819](https://github.com/jayree/sfdx-plugin-legacy/issues/1819)) ([320e4ee](https://github.com/jayree/sfdx-plugin-legacy/commit/320e4ee6514dd11949e4110d78ab33f6b357b1b2))
+
 ## [1.2.1](https://github.com/jayree/sfdx-plugin-legacy/compare/1.2.0...1.2.1) (2026-12-28)
 
 
