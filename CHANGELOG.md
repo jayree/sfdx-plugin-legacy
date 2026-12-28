@@ -1,3 +1,11 @@
+## [2.0.1](https://github.com/jayree/sfdx-plugin-legacy/compare/2.0.0...2.0.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump puppeteer from 24.43.1 to 26.3.0 ([#1814](https://github.com/jayree/sfdx-plugin-legacy/issues/1814)) ([92bb520](https://github.com/jayree/sfdx-plugin-legacy/commit/92bb5208d493e9c8009f3235c275774ed02661d4))
+* **deps:** bump tslib from 2.8.1 to 2.9.1 ([#1796](https://github.com/jayree/sfdx-plugin-legacy/issues/1796)) ([f5debd1](https://github.com/jayree/sfdx-plugin-legacy/commit/f5debd14eeca86f2439506c9b75bfa2c1477c474))
+
 ## [2.0.0](https://github.com/jayree/sfdx-plugin-legacy/compare/1.2.3...2.0.0) (2026-12-28)
 
 
