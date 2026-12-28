@@ -1,16 +1,14 @@
-import { flags, SfdxCommand } from '@salesforce/command';
+import { SfCommand } from '@salesforce/sf-plugins-core';
 import { AnyJson } from '@salesforce/ts-types';
-export default class GetPackageDescription extends SfdxCommand {
-    static description: string;
-    static examples: string[];
-    static args: {
-        name: string;
-    }[];
-    protected static flagsConfig: {
-        file: flags.Discriminated<flags.String>;
+export default class GetPackageDescription extends SfCommand<AnyJson> {
+    static readonly summary: string;
+    static readonly examples: string[];
+    static readonly args: {
+        file: import("@oclif/core/interfaces").Arg<string, Record<string, unknown>>;
     };
-    protected static requiresUsername: boolean;
-    protected static supportsDevhubUsername: boolean;
-    protected static requiresProject: boolean;
+    static readonly flags: {
+        loglevel: import("@oclif/core/interfaces").OptionFlag<string, import("@oclif/core/interfaces").CustomOptions>;
+        file: import("@oclif/core/interfaces").OptionFlag<string, import("@oclif/core/interfaces").CustomOptions>;
+    };
     run(): Promise<AnyJson>;
 }

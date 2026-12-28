@@ -6,9 +6,10 @@
  */
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { flags, SfdxCommand } from '@salesforce/command';
+import { Flags, SfCommand, loglevel, orgApiVersionFlagWithDeprecations } from '@salesforce/sf-plugins-core';
 import { Messages, Connection } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
+import { Interfaces } from '@oclif/core';
 import puppeteer from 'puppeteer';
 
 // eslint-disable-next-line no-underscore-dangle
@@ -18,10 +19,14 @@ const __dirname = dirname(__filename);
 
 Messages.importMessagesDirectory(__dirname);
 const messages = Messages.loadMessages('@jayree/sfdx-plugin-legacy', 'ltngsyncstatus');
-export default class LtngSyncStatus extends SfdxCommand {
-  public static description = messages.getMessage('commandDescription');
 
-  public static examples = [
+// The default answers "no" after 10 seconds. This is the longest possible timeout (24 days).
+const PROMPT_TIMEOUT = 2_147_483_647;
+
+export default class LtngSyncStatus extends SfCommand<AnyJson> {
+  public static readonly summary = messages.getMessage('commandDescription');
+
+  public static readonly examples = [
     `$ sfdx jayree:automation:ltngsync:status -o 'Name'
 configSetup: User assigned to active Lightning Sync configuration... Yes
 userContacts/userEvents: Salesforce and Exchange email addresses linked... Linked/Linked
@@ -30,36 +35,43 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
 `,
   ];
 
-  protected static flagsConfig = {
-    officeuser: flags.string({
-      char: 'o',
-      description: messages.getMessage('UserFlagDescription'),
+  public static readonly flags = {
+    // -o is already used by --officeuser
+    'target-org': Flags.requiredOrg({
+      char: 'u',
+      summary: messages.getMessage('targetOrgFlagDescription'),
+      aliases: ['targetusername'],
+      deprecateAliases: true,
       required: true,
     }),
-    statusonly: flags.boolean({
-      char: 's',
-      description: messages.getMessage('StatusFlagDescription'),
-      required: false,
+    'api-version': orgApiVersionFlagWithDeprecations,
+    loglevel,
+    officeuser: Flags.string({
+      char: 'o',
+      summary: messages.getMessage('UserFlagDescription'),
+      required: true,
     }),
-    wait: flags.integer({
+    statusonly: Flags.boolean({
+      char: 's',
+      summary: messages.getMessage('StatusFlagDescription'),
+    }),
+    wait: Flags.integer({
       char: 'w',
-      description: messages.getMessage('waitFlagDescription'),
-      required: false,
+      summary: messages.getMessage('waitFlagDescription'),
     }),
   };
 
-  protected static requiresUsername = true;
-  protected static supportsDevhubUsername = false;
-  protected static requiresProject = false;
+  private flags: Interfaces.InferredFlags<typeof LtngSyncStatus.flags>;
 
   public async run(): Promise<AnyJson> {
+    this.flags = (await this.parse(LtngSyncStatus)).flags;
     const browser = await puppeteer.launch({
       headless: true,
     });
     let tables;
 
     try {
-      const conn = this.org.getConnection();
+      const conn = this.flags['target-org'].getConnection(this.flags['api-version']);
 
       const page = await browser.newPage();
 
@@ -98,10 +110,10 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
       }
 
       if (this.flags.statusonly) {
-        this.ux.styledJSON(this.flags.officeuser ? tables[this.flags.officeuser] : tables);
+        this.styledJSON(this.flags.officeuser ? tables[this.flags.officeuser] : tables);
       }
     } catch (error) {
-      this.ux.stopSpinner();
+      this.spinner.stop();
       throw error;
     } finally {
       await browser.close();
@@ -111,7 +123,7 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
   }
 
   private async checkUserSetup(page: puppeteer.Page) {
-    this.ux.startSpinner('configSetup: User assigned to active Lightning Sync configuration');
+    this.spinner.start('configSetup: User assigned to active Lightning Sync configuration');
     let tables = await this.checkstatus(page);
     let configSetupItem;
     if (tables.System['orgConfigInfo']['Users with linked Exchange and Salesforce email addresses'] !== '0') {
@@ -131,10 +143,10 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
         configSetupItem = 'No';
       }
     } else {
-      this.ux.stopSpinner();
+      this.spinner.stop();
       throw Error('Users with linked Exchange and Salesforce email addresses: 0');
     }
-    this.ux.stopSpinner(configSetupItem);
+    this.spinner.stop(configSetupItem);
     return { tables, userSetup: configSetupItem };
   }
 
@@ -143,22 +155,22 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
     const userEventsItem = tables[this.flags.officeuser].userEvents[itemtext];
     let status = '';
     if (!['Linked'].includes(userContactsItem) || !['Linked'].includes(userEventsItem)) {
-      this.ux.log('userContacts/userEvents: ' + itemtext + '... ' + userContactsItem + '/' + userEventsItem);
-      if (await this.ux.confirm('Do you want to perform a sync reset? (yes/no)')) {
+      this.log('userContacts/userEvents: ' + itemtext + '... ' + userContactsItem + '/' + userEventsItem);
+      if (await this.confirm({ message: 'Do you want to perform a sync reset?', ms: PROMPT_TIMEOUT })) {
         await this.resetuser(page);
         itemtext = 'Reset sync status';
         let configSetupItem: any;
-        this.ux.startSpinner('configSetup: ' + itemtext);
+        this.spinner.start('configSetup: ' + itemtext);
         do {
           // eslint-disable-next-line no-await-in-loop
           tables = await this.checkstatus(page);
           configSetupItem = tables[this.flags.officeuser].configSetup[itemtext];
           if (status !== configSetupItem && typeof configSetupItem !== 'undefined') {
             status = configSetupItem;
-            this.ux.setSpinnerStatus(status);
+            this.spinner.status = status;
           }
         } while (typeof configSetupItem !== 'undefined');
-        this.ux.stopSpinner('Reset completed');
+        this.spinner.stop('Reset completed');
       }
     }
     return { tables };
@@ -173,7 +185,7 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
     let userContactsItem = tables[this.flags.officeuser].userContacts[itemtext];
     let userEventsItem = tables[this.flags.officeuser].userEvents[itemtext];
     let status = '';
-    this.ux.startSpinner('userContacts/userEvents: ' + itemtext);
+    this.spinner.start('userContacts/userEvents: ' + itemtext);
     const end = Date.now() + this.flags.wait * 1000 * 60;
     if (!finalstate.includes(userContactsItem) || !finalstate.includes(userEventsItem)) {
       do {
@@ -183,7 +195,7 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
         userEventsItem = tables[this.flags.officeuser].userEvents[itemtext];
         if (status !== userContactsItem + '/' + userEventsItem) {
           status = userContactsItem + '/' + userEventsItem;
-          this.ux.setSpinnerStatus(status);
+          this.spinner.status = status;
         }
       } while (
         (!finalstate.includes(userContactsItem) || !finalstate.includes(userEventsItem)) &&
@@ -191,9 +203,9 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
       );
     }
     if (Date.now() > end && typeof this.flags.wait !== 'undefined') {
-      this.ux.stopSpinner('timeout!');
+      this.spinner.stop('timeout!');
     } else {
-      this.ux.stopSpinner(userContactsItem + '/' + userEventsItem);
+      this.spinner.stop(userContactsItem + '/' + userEventsItem);
     }
     return { tables, userContactsItem, userEventsItem };
   }

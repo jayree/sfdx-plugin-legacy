@@ -1,18 +1,18 @@
-import { flags, SfdxCommand } from '@salesforce/command';
+import { SfCommand } from '@salesforce/sf-plugins-core';
 import { AnyJson } from '@salesforce/ts-types';
-export default class DeployChangeSet extends SfdxCommand {
-    static description: string;
-    static examples: string[];
-    protected static flagsConfig: {
-        changeset: flags.Discriminated<flags.String>;
-        runtests: flags.Discriminated<flags.String>;
-        testlevel: flags.Discriminated<flags.String>;
-        checkonly: flags.Discriminated<flags.Boolean<boolean>>;
-        nodialog: flags.Discriminated<flags.Boolean<boolean>>;
+export default class DeployChangeSet extends SfCommand<AnyJson> {
+    static readonly summary: string;
+    static readonly examples: string[];
+    static readonly flags: {
+        'target-org': import("@oclif/core/interfaces").OptionFlag<import("@salesforce/core").Org, import("@oclif/core/interfaces").CustomOptions>;
+        'api-version': import("@oclif/core/interfaces").OptionFlag<string, import("@oclif/core/interfaces").CustomOptions>;
+        loglevel: import("@oclif/core/interfaces").OptionFlag<string, import("@oclif/core/interfaces").CustomOptions>;
+        changeset: import("@oclif/core/interfaces").OptionFlag<string, import("@oclif/core/interfaces").CustomOptions>;
+        runtests: import("@oclif/core/interfaces").OptionFlag<string, import("@oclif/core/interfaces").CustomOptions>;
+        testlevel: import("@oclif/core/interfaces").OptionFlag<string, import("@oclif/core/interfaces").CustomOptions>;
+        checkonly: import("@oclif/core/interfaces").BooleanFlag<boolean>;
+        nodialog: import("@oclif/core/interfaces").BooleanFlag<boolean>;
     };
-    protected static requiresUsername: boolean;
-    protected static supportsDevhubUsername: boolean;
-    protected static requiresProject: boolean;
     run(): Promise<AnyJson>;
     private login;
     private selecttest;
