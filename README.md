@@ -31,10 +31,23 @@ deploy incomming change set to an org (beta)
 
 ```
 USAGE
-  $ sfdx jayree:automation:changeset:deploy
+  $ sfdx jayree:automation:changeset:deploy -o <value> [--json] [--flags-dir <value>] [--api-version <value>] [-r <value> -l
+    Default|RunSpecifiedTests|RunLocalTests|RunAllTestsInOrg] [-c] [--nodialog -s <value>]
 
-DESCRIPTION
-  deploy incomming change set to an org (beta)
+FLAGS
+  -c, --checkonly            validate deploy but don’t save to the org (default:false)
+  -l, --testlevel=<option>   deployment testing level (Default,RunSpecifiedTests,RunLocalTests,RunAllTestsInOrg)
+                             <options: Default|RunSpecifiedTests|RunLocalTests|RunAllTestsInOrg>
+  -o, --target-org=<value>   (required) Username or alias of the target org. Not required if the `target-org`
+                             configuration variable is already set.
+  -r, --runtests=<value>     tests to run if --testlevel RunSpecifiedTests
+  -s, --changeset=<value>    name of changeset to deploy
+      --api-version=<value>  Override the api version used for api requests made by this command
+      --nodialog             don't show the dialog wizard
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
 
 EXAMPLES
   $ sfdx jayree:automation:changeset:deploy -s ChangeSet -l RunLocalTests --nodialog
@@ -50,7 +63,7 @@ EXAMPLES
   ❯ ChangeSet1
 ```
 
-_See code: [src/commands/jayree/automation/changeset/deploy.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.1.195/src/commands/jayree/automation/changeset/deploy.ts)_
+_See code: [src/commands/jayree/automation/changeset/deploy.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.2.0/src/commands/jayree/automation/changeset/deploy.ts)_
 
 ### `sfdx jayree:automation:changeset:list`
 
@@ -58,13 +71,19 @@ list incomming change sets of an org (beta)
 
 ```
 USAGE
-  $ sfdx jayree:automation:changeset:list
+  $ sfdx jayree:automation:changeset:list -o <value> [--json] [--flags-dir <value>] [--api-version <value>]
 
-DESCRIPTION
-  list incomming change sets of an org (beta)
+FLAGS
+  -o, --target-org=<value>   (required) Username or alias of the target org. Not required if the `target-org`
+                             configuration variable is already set.
+      --api-version=<value>  Override the api version used for api requests made by this command
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
 ```
 
-_See code: [src/commands/jayree/automation/changeset/list.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.1.195/src/commands/jayree/automation/changeset/list.ts)_
+_See code: [src/commands/jayree/automation/changeset/list.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.2.0/src/commands/jayree/automation/changeset/list.ts)_
 
 ### `sfdx jayree:automation:ltngsync:status`
 
@@ -72,10 +91,19 @@ check the Lightning Sync User Sync Status and reset sync if needed (beta)
 
 ```
 USAGE
-  $ sfdx jayree:automation:ltngsync:status
+  $ sfdx jayree:automation:ltngsync:status -u <value> -o <value> [--json] [--flags-dir <value>] [--api-version <value>] [-s] [-w
+    <value>]
 
-DESCRIPTION
-  check the Lightning Sync User Sync Status and reset sync if needed (beta)
+FLAGS
+  -o, --officeuser=<value>   (required) 'name' (firstname lastname) of the SF user
+  -s, --statusonly           get Lightning Sync status of the SF user, only
+  -u, --target-org=<value>   (required) username or alias of the target org
+  -w, --wait=<value>         wait time for command to wait for status change in minutes (default: infinitely)
+      --api-version=<value>  Override the api version used for api requests made by this command
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
 
 EXAMPLES
   $ sfdx jayree:automation:ltngsync:status -o 'Name'
@@ -85,7 +113,7 @@ EXAMPLES
   userContacts/userEvents: Exchange to Salesforce sync status... Initial sync completed/Initial sync completed
 ```
 
-_See code: [src/commands/jayree/automation/ltngsync/status.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.1.195/src/commands/jayree/automation/ltngsync/status.ts)_
+_See code: [src/commands/jayree/automation/ltngsync/status.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.2.0/src/commands/jayree/automation/ltngsync/status.ts)_
 
 ### `sfdx jayree:packagedescription:create [FILE]`
 
@@ -93,16 +121,24 @@ creates an empty package with the description
 
 ```
 USAGE
-  $ sfdx jayree:packagedescription:create [FILE]
+  $ sfdx jayree:packagedescription:create [FILE] (-d <value> -f <value>) [--json] [--flags-dir <value>]
 
-DESCRIPTION
-  creates an empty package with the description
+ARGUMENTS
+  [FILE]  file to create
+
+FLAGS
+  -d, --description=<value>  (required) new description value
+  -f, --file=<value>         (required) file to create
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
 
 EXAMPLES
   $ sfdx jayree:packagedescription:create --file FILENAME --description 'DESCRIPTION'
 ```
 
-_See code: [src/commands/jayree/packagedescription/create.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.1.195/src/commands/jayree/packagedescription/create.ts)_
+_See code: [src/commands/jayree/packagedescription/create.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.2.0/src/commands/jayree/packagedescription/create.ts)_
 
 ### `sfdx jayree:packagedescription:get [FILE]`
 
@@ -110,17 +146,24 @@ get the description within a package
 
 ```
 USAGE
-  $ sfdx jayree:packagedescription:get [FILE]
+  $ sfdx jayree:packagedescription:get [FILE] -f <value> [--json] [--flags-dir <value>]
 
-DESCRIPTION
-  get the description within a package
+ARGUMENTS
+  [FILE]  file to read
+
+FLAGS
+  -f, --file=<value>  (required) file to read
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
 
 EXAMPLES
   $ sfdx jayree:packagedescription:get --file FILENAME
   Description of Package FILENAME
 ```
 
-_See code: [src/commands/jayree/packagedescription/get.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.1.195/src/commands/jayree/packagedescription/get.ts)_
+_See code: [src/commands/jayree/packagedescription/get.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.2.0/src/commands/jayree/packagedescription/get.ts)_
 
 ### `sfdx jayree:packagedescription:remove [FILE]`
 
@@ -128,16 +171,23 @@ remove the description within a package
 
 ```
 USAGE
-  $ sfdx jayree:packagedescription:remove [FILE]
+  $ sfdx jayree:packagedescription:remove [FILE] -f <value> [--json] [--flags-dir <value>]
 
-DESCRIPTION
-  remove the description within a package
+ARGUMENTS
+  [FILE]  file to read
+
+FLAGS
+  -f, --file=<value>  (required) file to read
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
 
 EXAMPLES
   $ sfdx jayree:packagedescription:remove --file FILENAME
 ```
 
-_See code: [src/commands/jayree/packagedescription/remove.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.1.195/src/commands/jayree/packagedescription/remove.ts)_
+_See code: [src/commands/jayree/packagedescription/remove.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.2.0/src/commands/jayree/packagedescription/remove.ts)_
 
 ### `sfdx jayree:packagedescription:set [FILE]`
 
@@ -145,14 +195,22 @@ set the description within a package
 
 ```
 USAGE
-  $ sfdx jayree:packagedescription:set [FILE]
+  $ sfdx jayree:packagedescription:set [FILE] (-d <value> -f <value>) [--json] [--flags-dir <value>]
 
-DESCRIPTION
-  set the description within a package
+ARGUMENTS
+  [FILE]  file to read
+
+FLAGS
+  -d, --description=<value>  (required) new description value
+  -f, --file=<value>         (required) file to read
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
 
 EXAMPLES
   $ sfdx jayree:packagedescription:set --file FILENAME --description 'NEW DESCRIPTION'
 ```
 
-_See code: [src/commands/jayree/packagedescription/set.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.1.195/src/commands/jayree/packagedescription/set.ts)_
+_See code: [src/commands/jayree/packagedescription/set.ts](https://github.com/jayree/sfdx-plugin-legacy/blob/1.2.0/src/commands/jayree/packagedescription/set.ts)_
 <!-- commandsstop -->

@@ -1,3 +1,15 @@
+## [1.2.0](https://github.com/jayree/sfdx-plugin-legacy/compare/1.1.195...1.2.0) (2026-12-28)
+
+
+### Features
+
+* use SfCommand instead of @salesforce/command ([#1813](https://github.com/jayree/sfdx-plugin-legacy/issues/1813)) ([65f4642](https://github.com/jayree/sfdx-plugin-legacy/commit/65f46420d41cb24dfe0d8180112414ece1ce9650))
+
+
+### Bug Fixes
+
+* **deps:** bump @salesforce/ts-types from 3.2.3 to 3.2.4 ([#1803](https://github.com/jayree/sfdx-plugin-legacy/issues/1803)) ([5616812](https://github.com/jayree/sfdx-plugin-legacy/commit/56168123a2a6d798da2abfd7dc8c01d2201bc181))
+
 ## [1.1.195](https://github.com/jayree/sfdx-plugin-legacy/compare/v1.1.194...1.1.195) (2026-12-27)
 
 
