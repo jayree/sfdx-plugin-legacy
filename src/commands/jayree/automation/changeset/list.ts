@@ -14,7 +14,7 @@ import {
 } from '@salesforce/sf-plugins-core';
 import { Messages, Connection } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
-import puppeteer from 'puppeteer';
+import puppeteer, { type Page } from 'puppeteer';
 
 // eslint-disable-next-line no-underscore-dangle
 const __filename = fileURLToPath(import.meta.url);
@@ -75,14 +75,14 @@ export default class ViewChangeSets extends SfCommand<AnyJson> {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  private async login(conn: Connection, page: puppeteer.Page) {
+  private async login(conn: Connection, page: Page) {
     await page.goto(conn.instanceUrl + '/secur/frontdoor.jsp?sid=' + conn.accessToken, {
       waitUntil: 'networkidle2',
     });
   }
 
   // eslint-disable-next-line class-methods-use-this
-  private async gettables(page: puppeteer.Page) {
+  private async gettables(page: Page) {
     return page.evaluate(() => {
       const converttable = (document: Document, tableid: string) => {
         const rows = [];

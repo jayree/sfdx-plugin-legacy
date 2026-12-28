@@ -10,7 +10,7 @@ import { Flags, SfCommand, loglevel, orgApiVersionFlagWithDeprecations } from '@
 import { Messages, Connection } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import { Interfaces } from '@oclif/core';
-import puppeteer from 'puppeteer';
+import puppeteer, { type Page } from 'puppeteer';
 
 // eslint-disable-next-line no-underscore-dangle
 const __filename = fileURLToPath(import.meta.url);
@@ -122,7 +122,7 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
     return tables;
   }
 
-  private async checkUserSetup(page: puppeteer.Page) {
+  private async checkUserSetup(page: Page) {
     this.spinner.start('configSetup: User assigned to active Lightning Sync configuration');
     let tables = await this.checkstatus(page);
     let configSetupItem;
@@ -150,7 +150,7 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
     return { tables, userSetup: configSetupItem };
   }
 
-  private async checkUserReset(page: puppeteer.Page, tables: Record<string, any>, itemtext: string) {
+  private async checkUserReset(page: Page, tables: Record<string, any>, itemtext: string) {
     const userContactsItem = tables[this.flags.officeuser].userContacts[itemtext];
     const userEventsItem = tables[this.flags.officeuser].userEvents[itemtext];
     let status = '';
@@ -176,12 +176,7 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
     return { tables };
   }
 
-  private async checkContactsEvents(
-    page: puppeteer.Page,
-    tables: Record<string, any>,
-    itemtext: string,
-    finalstate: string[],
-  ) {
+  private async checkContactsEvents(page: Page, tables: Record<string, any>, itemtext: string, finalstate: string[]) {
     let userContactsItem = tables[this.flags.officeuser].userContacts[itemtext];
     let userEventsItem = tables[this.flags.officeuser].userEvents[itemtext];
     let status = '';
@@ -211,13 +206,13 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
   }
 
   // eslint-disable-next-line class-methods-use-this
-  private async login(conn: Connection, page: puppeteer.Page) {
+  private async login(conn: Connection, page: Page) {
     await page.goto(conn.instanceUrl + '/secur/frontdoor.jsp?sid=' + conn.accessToken, {
       waitUntil: 'networkidle2',
     });
   }
   // eslint-disable-next-line class-methods-use-this
-  private async resetuser(page: puppeteer.Page) {
+  private async resetuser(page: Page) {
     // eslint-disable-next-line @typescript-eslint/no-misused-promises
     page.on('dialog', async (dialog) => {
       await dialog.accept();
@@ -231,7 +226,7 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
   }
 
   // eslint-disable-next-line class-methods-use-this
-  private async gettables(page: puppeteer.Page) {
+  private async gettables(page: Page) {
     return page.evaluate(() => {
       const converttables = (document: Document, tables: string[]) => {
         const convertedtables = {};
@@ -270,7 +265,7 @@ userContacts/userEvents: Exchange to Salesforce sync status... Initial sync comp
     });
   }
 
-  private async checkstatus(page: puppeteer.Page) {
+  private async checkstatus(page: Page) {
     await page.evaluate(() => {
       document.getElementById('thePage:theForm:thePageBlock:pageBlock:checkStatusButton').click();
     });

@@ -16,7 +16,7 @@ import {
 import { Messages, Connection, Logger } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import inquirer from 'inquirer';
-import puppeteer from 'puppeteer';
+import puppeteer, { type Page } from 'puppeteer';
 
 // eslint-disable-next-line no-underscore-dangle
 const __filename = fileURLToPath(import.meta.url);
@@ -218,14 +218,14 @@ jobid:  0Xxx100000xx1x1
   }
 
   // eslint-disable-next-line class-methods-use-this
-  private async login(conn: Connection, page: puppeteer.Page) {
+  private async login(conn: Connection, page: Page) {
     await page.goto(conn.instanceUrl + '/secur/frontdoor.jsp?sid=' + conn.accessToken, {
       waitUntil: 'networkidle2',
     });
   }
 
   // eslint-disable-next-line class-methods-use-this
-  private async selecttest(page: puppeteer.Page, index: string, runtests = '') {
+  private async selecttest(page: Page, index: string, runtests = '') {
     await page.evaluate((i: string) => {
       document
         .getElementById(
@@ -246,7 +246,7 @@ jobid:  0Xxx100000xx1x1
   }
 
   // eslint-disable-next-line class-methods-use-this
-  private async clickvalidateordeploy(page: puppeteer.Page, selectedMode: string) {
+  private async clickvalidateordeploy(page: Page, selectedMode: string) {
     if (selectedMode === 'Validate') {
       // click on validate
       await page.evaluate(() => {
@@ -272,7 +272,7 @@ jobid:  0Xxx100000xx1x1
   }
 
   // eslint-disable-next-line class-methods-use-this
-  private async clickvalidateordeploy2(page: puppeteer.Page, selectedMode: string) {
+  private async clickvalidateordeploy2(page: Page, selectedMode: string) {
     if (selectedMode === 'Validate') {
       // click on validate
       await page.evaluate(() => {
@@ -299,7 +299,7 @@ jobid:  0Xxx100000xx1x1
   }
 
   // eslint-disable-next-line class-methods-use-this
-  private async getjob(conn: Connection, page: puppeteer.Page, cs: any) {
+  private async getjob(conn: Connection, page: Page, cs: any) {
     // open deployment status
     await page.goto(conn.instanceUrl + '/changemgmt/monitorDeployment.apexp', {
       waitUntil: 'networkidle0',
@@ -400,7 +400,7 @@ jobid:  0Xxx100000xx1x1
   }
 
   // eslint-disable-next-line class-methods-use-this
-  private async gettables(page: puppeteer.Page) {
+  private async gettables(page: Page) {
     return page.evaluate(() => {
       const converttable = (document: Document, tableid: string) => {
         const rows = [];
