@@ -1,3 +1,10 @@
+## [1.2.3](https://github.com/jayree/sfdx-plugin-legacy/compare/1.2.2...1.2.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump inquirer from 14.2.5 to 16.0.3 ([#1815](https://github.com/jayree/sfdx-plugin-legacy/issues/1815)) ([e1d2b66](https://github.com/jayree/sfdx-plugin-legacy/commit/e1d2b6679de1fcd6ef30a931963d90b3b6c8423f))
+
 ## [1.2.2](https://github.com/jayree/sfdx-plugin-legacy/compare/1.2.1...1.2.2) (2026-12-28)
 
 
