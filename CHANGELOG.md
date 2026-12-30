@@ -1,3 +1,10 @@
+## [2.0.2](https://github.com/jayree/sfdx-plugin-legacy/compare/2.0.1...2.0.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** bump adm-zip from 0.6.1 to 0.7.2 ([#1825](https://github.com/jayree/sfdx-plugin-legacy/issues/1825)) ([eee22cd](https://github.com/jayree/sfdx-plugin-legacy/commit/eee22cd428f5c77de9101872ba29d3423d723998))
+
 ## [2.0.1](https://github.com/jayree/sfdx-plugin-legacy/compare/2.0.0...2.0.1) (2026-12-28)
 
 
