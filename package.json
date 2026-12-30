@@ -11,7 +11,7 @@
     "@salesforce/core": "^9.8.3",
     "@salesforce/sf-plugins-core": "^13.0.15",
     "@salesforce/ts-types": "^3.2.4",
-    "adm-zip": "^0.6.1",
+    "adm-zip": "^0.7.2",
     "debug": "^4.4.1",
     "fast-xml-parser": "^5.12.2",
     "fs-extra": "^11.4.0",
